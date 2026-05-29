@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mohamed Abid | MCA Graduate – Cinematic Portfolio</title>
+  <!-- Google Fonts (only allowed CDN) -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&family=Bebas+Neue&family=Roboto+Mono:wght@300;400;700&family=IBM+Plex+Sans:wght@300;400;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&family=Courier+Prime:wght@400;700&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* CSS CUSTOM PROPERTIES – THEME & STYLE SWITCHER */
+    :root {
+      /* GLASS (A) DARK defaults */
+      --bg-primary: #0a0c12;
+      --bg-secondary: rgba(15, 20, 30, 0.65);
+      --text-primary: #edeff2;
+      --text-secondary: #a0a8b8;
+      --accent: #4f9eff;
+      --accent-glow: rgba(79, 158, 255, 0.4);
+      --card-bg: rgba(20, 28, 40, 0.55);
+      --border: rgba(79, 158, 255, 0.25);
+      --glass-blur: blur(12px);
+      --shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* LIGHT MODE GLASS */
+    body.theme-light.style-glass {
+      --bg-primary: #eef2f8;
+      --bg-secondary: rgba(255, 255, 255, 0.65);
+      --text-primary: #111827;
+      --text-secondary: #2c3e50;
+      --accent: #2b6ef0;
+      --accent-glow: rgba(43, 110, 240, 0.25);
+      --card-bg: rgba(255, 255, 255, 0.7);
+      --border: rgba(43, 110, 240, 0.3);
+    }
+
+    /* BRUTALISM (B) DARK */
+    body.style-brutal {
+      --bg-primary: #010101;
+      --bg-secondary: #111;
+      --text-primary: #f5f5f5;
+      --text-secondary: #ccc;
+      --accent: #ff3b3b;
+      --accent-glow: #ff3b3b40;
+      --card-bg: #0f0f0f;
+      --border: #ff3b3b;
+      --glass-blur: 0px;
+      --shadow: 15px 15px 0px rgba(255, 59, 59, 0.3);
+    }
+    body.style-brutal.theme-light {
+      --bg-primary: #fcf3e8;
+      --bg-secondary: #fff2e0;
+      --text-primary: #1e1b1a;
+      --text-secondary: #4a3b32;
+      --accent: #d62828;
+      --border: #d62828;
+      --card-bg: #fff6ed;
+    }
+
+    /* ORGANIC MINIMALISM (C) */
+    body.style-organic {
+      --bg-primary: #faf7f2;
+      --bg-secondary: #f3efe6;
+      --text-primary: #2d2a24;
+      --text-secondary: #6b5c4b;
+      --accent: #7e5a4b;
+      --accent-glow: #c4a58b40;
+      --card-bg: #ffffffcc;
+      --border: #e2d4c8;
+      --glass-blur: blur(4px);
+      --shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.08);
+    }
+    body.style-organic.theme-light {
+      --bg-primary: #fdfaf5;
+      --bg-secondary: #fbf7f0;
+      --text-primary: #3e2f28;
+      --text-secondary: #876b58;
+      --accent: #b45f3b;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'DM Sans', 'Lato', 'IBM Plex Sans', sans-serif;
+      transition: background 0.3s ease, color 0.2s;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* style specific typography */
+    body.style-glass { font-family: 'DM Sans', sans-serif; }
+    body.style-glass h1, .style-glass .display { font-family: 'Syne', sans-serif; }
+    body.style-glass code { font-family: 'Space Mono', monospace; }
+    body.style-brutal { font-family: 'IBM Plex Sans', sans-serif; }
+    body.style-brutal h1, .style-brutal .display { font-family: 'Bebas Neue', cursive; letter-spacing: 2px; }
+    body.style-brutal code { font-family: 'Roboto Mono', monospace; }
+    body.style-organic { font-family: 'Lato', sans-serif; }
+    body.style-organic h1, .style-organic .display { font-family: 'Playfair Display', serif; }
+    body.style-organic code { font-family: 'Courier Prime', monospace; }
+
+    /* LOADING SCREEN */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 1s ease, visibility 1s;
+    }
+    .loader-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-text { font-size: 2rem; font-weight: 800; letter-spacing: 6px; animation: glitch 1.2s infinite; }
+
+    /* custom cursor */
+    .custom-cursor {
+      width: 28px; height: 28px; border: 2px solid var(--accent); border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9999; transition: transform 0.1s;
+      transform: translate(-50%, -50%); backdrop-filter: invert(0.2); mix-blend-mode: difference;
+    }
+    @media (max-width: 768px) { .custom-cursor { display: none; } }
+
+    /* particles canvas */
+    #particle-canvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events: none; z-index: 1; }
+
+    section { position: relative; z-index: 5; padding: 6rem 2rem; scroll-snap-align: start; }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    /* glass effects */
+    .glass-card, .contact-form input, .contact-form textarea {
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    /* cinematic scroll snap */
+    html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+    section { scroll-snap-align: start; }
+
+    /* horizontal filmstrip */
+    .filmstrip {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 2rem;
+      padding: 2rem 1rem;
+      scroll-behavior: smooth;
+      cursor: grab;
+    }
+    .filmstrip::-webkit-scrollbar { height: 6px; }
+    .project-card {
+      flex: 0 0 380px;
+      scroll-snap-align: start;
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 32px;
+      padding: 1.8rem;
+      transition: all 0.2s;
+      transform-style: preserve-3d;
+    }
+
+    /* 3D tilt */
+    .tilt-card { transition: transform 0.1s ease; }
+
+    /* magnetic button */
+    .magnetic-btn { display: inline-block; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+
+    /* floating geometric shapes */
+    .floating-shape {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatShape 20s infinite alternate;
+    }
+
+    /* skill cube */
+    .cube-scene { width: 220px; height: 220px; perspective: 800px; margin: 0 auto; }
+    .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: spinCube 18s infinite linear; }
+    .cube-face {
+      position: absolute; width: 220px; height: 220px;
+      background: var(--card-bg); border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;
+      backdrop-filter: blur(8px);
+    }
+    /* isometric SVG desk animation */
+    .desk-svg { width: 100%; max-width: 400px; margin: auto; display: block; }
+
+    /* timeline */
+    .timeline-item { border-left: 3px solid var(--accent); padding-left: 2rem; margin-bottom: 2.5rem; }
+
+    /* responsive */
+    @media (max-width: 768px) { section { padding: 3rem 1.2rem; } .project-card { flex: 0 0 280px; } }
+
+    button, .nav-toggle { background: none; border: none; color: inherit; cursor: pointer; }
+    .style-switcher { position: fixed; bottom: 24px; right: 24px; z-index: 1000; background: var(--card-bg); backdrop-filter: blur(16px); border-radius: 60px; padding: 10px 16px; gap: 12px; display: flex; border: 1px solid var(--border); }
+    .theme-toggle { position: fixed; bottom: 24px; left: 24px; z-index: 1000; background: var(--card-bg); border-radius: 60px; padding: 12px; cursor: pointer; }
+    .hamburger { display: none; }
+    @media (max-width: 850px) { .hamburger { display: block; position: fixed; top: 20px; right: 20px; z-index: 2000; } .nav-menu { position: fixed; top:0; right:-100%; width: 70%; height: 100vh; background: var(--bg-secondary); backdrop-filter: blur(20px); transition: 0.3s; z-index: 1500; padding: 80px 2rem; } .nav-menu.active { right:0; } }
+    .nav-menu a { display: block; margin: 1.5rem 0; color: var(--text-primary); font-weight: 600; text-decoration: none; }
+    /* grain overlay */
+    .grain::after { content: ""; position: fixed; top:0; left:0; width:100vw; height:100vh; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E"); opacity: 0.1; z-index: 999; }
+    body.theme-dark .grain::after { opacity: 0.08; }
+    .glitch-text { animation: glitch 0.8s infinite; }
+    @keyframes glitch { 0% { text-shadow: -2px 0 red, 2px 0 blue; } 50% { text-shadow: 2px 0 red, -2px 0 blue; } 100% { text-shadow: -2px 0 red, 2px 0 blue; } }
+  </style>
+</head>
+<body class="style-glass theme-dark">
+  <div class="loader" id="loader">
+    <div class="loader-text">ABID<span style="color: var(--accent);">//MCA</span></div>
+    <div style="margin-top: 1rem;">loading immersive experience</div>
+  </div>
+  <div class="custom-cursor" id="cursor"></div>
+  <canvas id="particle-canvas"></canvas>
+  <div class="grain"></div>
+  <!-- UI controls -->
+  <div class="style-switcher">
+    <button data-style="glass" style="font-size:1.2rem">✨ A</button>
+    <button data-style="brutal" style="font-size:1.2rem">⬛ B</button>
+    <button data-style="organic" style="font-size:1.2rem">🌿 C</button>
+  </div>
+  <div class="theme-toggle" id="themeToggle">🌙</div>
+  <div class="hamburger" id="hamburger">☰</div>
+  <div class="nav-menu" id="navMenu">
+    <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Tech Stack</a><a href="#projects">Projects</a><a href="#exp">Experience</a><a href="#cert">Certifications</a><a href="#contact">Contact</a>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" style="min-height:100vh; display:flex; align-items:center; position:relative;">
+      <div class="container" style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:center;">
+        <div>
+          <h1 class="display" style="font-size:clamp(2.5rem, 8vw, 5rem);">Mohamed Abid</h1>
+          <div style="font-size: 1.8rem; margin: 1rem 0;"><span id="typewriter"></span><span class="cursor-blink">|</span></div>
+          <p>MCA Graduate | Full Stack AI Developer | Building intelligent systems</p>
+          <div style="margin-top: 2rem; display:flex; gap:1rem;">
+            <a href="#projects" class="magnetic-btn glass-card" style="padding: 12px 28px; text-decoration:none; color: inherit;">View My Work</a>
+            <a href="#" id="resumeBtn" class="magnetic-btn glass-card" style="padding: 12px 28px; text-decoration:none;">Download Resume</a>
+          </div>
+          <div class="scroll-indicator" style="margin-top:3rem; animation:bounce 2s infinite;">↓</div>
+        </div>
+        <div class="hero-3d" style="position:relative; height:300px;">
+          <div class="floating-laptop" style="transform-style:preserve-3d; animation:float3d 6s infinite alternate;"></div>
+        </div>
+      </div>
+      <div class="floating-shape" style="top:10%; left:5%; width:120px;height:120px; background:radial-gradient(circle, var(--accent), transparent); border-radius:50%; filter:blur(40px);"></div>
+    </section>
+
+    <!-- About + isometric SVG-->
+    <section id="about">
+      <div class="container" style="display:grid; grid-template-columns:1fr 1fr; gap:3rem;">
+        <div class="desk-svg-container">
+          <svg class="desk-svg" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="180" width="340" height="70" fill="#8B5A2B" stroke="#5C3A1E" stroke-width="3" />
+            <rect x="140" y="100" width="120" height="80" fill="#2C3E50" stroke="#1A252F" stroke-width="3" />
+            <rect x="150" y="70" width="100" height="30" fill="#BDC3C7" stroke="#7F8C8D" stroke-width="2" />
+            <circle cx="200" cy="90" r="12" fill="#4F9EFF" stroke="white" stroke-width="2" />
+            <rect x="50" y="140" width="60" height="40" fill="#F39C12" stroke="#E67E22" stroke-width="2" />
+            <path d="M320 150 L350 130 L340 170 L310 180 Z" fill="#27AE60" stroke="#2ECC71" stroke-width="2" />
+            <animateTransform attributeName="transform" type="rotate" from="0 200 150" to="5 200 150" dur="4s" repeatCount="indefinite" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="section-title glitch-trigger">About Me</h2>
+          <p>Python & AI developer, MCA graduate from RNSIT. I craft intelligent systems combining ML, full-stack tools, and creative design. Passionate about solving real-world problems with AI automation.</p>
+          <div class="stats" style="display:flex; gap:2rem; margin:2rem 0;">
+            <div><span class="counter" data-target="12">0</span><br>Projects</div>
+            <div><span class="counter" data-target="18">0</span><br>Technologies</div>
+            <div><span class="counter" data-target="5">0</span><br>Awards</div>
+          </div>
+          <div class="tags" style="display:flex; flex-wrap:wrap; gap:0.5rem;">🏅 AI Automation 2nd • Gaming 1st • Codezilla 3rd • Python • FastAPI • React</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack with 3D cube -->
+    <section id="skills">
+      <div class="container"><h2 class="glitch-trigger">Tech Stack</h2>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:3rem;">
+          <div class="cube-scene"><div class="cube"><div class="cube-face" style="transform: rotateY(0deg) translateZ(110px);">Python</div><div class="cube-face" style="transform: rotateY(90deg) translateZ(110px);">React</div><div class="cube-face" style="transform: rotateY(180deg) translateZ(110px);">Node.js</div><div class="cube-face" style="transform: rotateY(-90deg) translateZ(110px);">MongoDB</div><div class="cube-face" style="transform: rotateX(90deg) translateZ(110px);">TensorFlow</div><div class="cube-face" style="transform: rotateX(-90deg) translateZ(110px);">Docker</div></div></div>
+          <div style="flex:1"><div class="skill-group">Languages: Python, Java, JS/TS, HTML/CSS</div><div class="skill-group">Frameworks: React, Next.js, FastAPI</div><div class="skill-group">AI/ML: OpenAI, LangChain, Scikit-learn</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects Filmstrip -->
+    <section id="projects"><div class="container"><h2 class="glitch-trigger">Featured Work</h2><div class="filmstrip" id="filmstrip">
+      <div class="project-card tilt-card" data-tilt><div class="featured-badge" style="background:gold; display:inline-block; padding:4px 12px; border-radius:30px;">⭐ featured</div><h3>AI Resume Ranker</h3><p>LLM-powered ranking & keyword extraction</p><div>Python, FastAPI, OpenAI</div><div><a href="#">Demo →</a> <a href="#">GitHub</a></div></div>
+      <div class="project-card tilt-card"><h3>Collaborative Code Editor</h3><p>Real-time WebSockets + Monaco</p><div>Node, Express, Socket.io</div><div><a href="#">Demo</a> <a href="#">Code</a></div></div>
+      <div class="project-card tilt-card"><h3>AR E‑commerce Platform</h3><p>Next.js + Three.js + ML Kit</p><div>AR try-on, 3D models</div><div><a href="#">Live</a></div></div>
+      <div class="project-card tilt-card"><h3>Smart Campus App</h3><p>Flutter, Firebase, CV attendance</p><div>Mobile + Face recognition</div><div><a href="#">GitHub</a></div></div>
+    </div></div></section>
+
+    <!-- Experience & Timeline -->
+    <section id="exp"><div class="container"><h2>Journey & Education</h2><div class="timeline"><div class="timeline-item"><div class="year">2025-2027</div><h3>MCA, RNS Institute of Technology</h3><p>CGPA: 7.83/10 | Specialization AI/ML</p></div><div class="timeline-item"><div class="year">2022-2025</div><h3>BCA, KLE Society's College</h3><p>CGPA 8.06/10</p></div><div class="timeline-item"><div class="year">2025</div><h3>Full Stack Web Developer @ Leosias</h3><p>Built production-level web project</p></div></div></div></section>
+
+    <!-- Certifications masonry -->
+    <section id="cert"><div class="container"><h2>Certifications & Achievements</h2><div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1.5rem;"><div class="glass-card" style="padding:1.5rem; text-align:center;"><h3>MySQL Certified</h3><p>Key Skills: Database Design</p></div><div class="glass-card" style="padding:1.5rem;"><h3>Front-End Dev</h3><p>HTML/CSS modern specialist</p></div><div class="glass-card" style="padding:1.5rem;"><h3>🏆 AI Automation 2nd place</h3><p>National Level Hackathon</p></div><div class="glass-card"><h3>Codezilla 3rd</h3><p>Competitive coding</p></div></div></div></section>
+
+    <!-- Contact -->
+    <section id="contact"><div class="container"><h2>Let's Connect</h2><div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;"><form id="contactForm" class="contact-form"><input type="text" placeholder="Name" required><input type="email" placeholder="Email" required><input type="text" placeholder="Subject"><textarea rows="4" placeholder="Message"></textarea><button type="submit" class="magnetic-btn glass-card" style="padding:12px">Send Message</button></form><div><p>📧 mohamedabid@rnsit.ac.in <button id="copyEmailBtn" style="background:var(--accent); border-radius:20px;">Copy Email</button></p><div class="social-links" style="display:flex; gap:1.5rem; margin-top:1rem;"><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Twitter</a><a href="#">LeetCode</a></div></div></div></div></section>
+    <footer style="text-align:center; padding:2rem; border-top:1px solid var(--border);"><p>crafted with 🧡 by Mohamed Abid • cinematic portfolio 2026</p></footer>
+  </main>
+
+  <script>
+    (function(){
+      // Loader
+      window.addEventListener('load',()=>{ setTimeout(()=>{document.getElementById('loader').classList.add('loader-hidden');},300); });
+
+      // Typewriter
+      const roles = ["MCA Graduate", "Full Stack Dev", "AI Enthusiast", "Cloud Architect"];
+      let roleIdx=0, charIdx=0, isDeleting=false;
+      const typeSpan = document.getElementById('typewriter');
+      function typeEffect(){
+        let current = roles[roleIdx];
+        if(isDeleting) typeSpan.innerText = current.substring(0, charIdx--);
+        else typeSpan.innerText = current.substring(0, charIdx++);
+        if(!isDeleting && charIdx===current.length+1) { isDeleting=true; setTimeout(typeEffect,1500); return;}
+        if(isDeleting && charIdx===0) { isDeleting=false; roleIdx=(roleIdx+1)%roles.length; setTimeout(typeEffect,200); return;}
+        setTimeout(typeEffect, isDeleting?70:120);
+      } typeEffect();
+
+      // custom cursor
+      const cursor = document.getElementById('cursor');
+      document.body.addEventListener('mousemove',(e)=>{ if(cursor) cursor.style.transform = `translate(${e.clientX-14}px, ${e.clientY-14}px)`; });
+      // magnetic buttons
+      document.querySelectorAll('.magnetic-btn').forEach(btn => {
+        btn.addEventListener('mousemove', (e) => { const rect=btn.getBoundingClientRect(); const x=e.clientX-rect.left-rect.width/2; const y=e.clientY-rect.top-rect.height/2; btn.style.transform=`translate(${x*0.3}px, ${y*0.3}px)`; });
+        btn.addEventListener('mouseleave', () => { btn.style.transform='translate(0px,0px)'; });
+      });
+      // Tilt on project cards
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => { const rect=card.getBoundingClientRect(); const x=(e.clientX-rect.left)/rect.width-0.5; const y=(e.clientY-rect.top)/rect.height-0.5; card.style.transform=`perspective(1000px) rotateY(${x*15}deg) rotateX(${y*-12}deg)`; });
+        card.addEventListener('mouseleave', () => { card.style.transform='perspective(1000px) rotateY(0deg) rotateX(0deg)'; });
+      });
+
+   
